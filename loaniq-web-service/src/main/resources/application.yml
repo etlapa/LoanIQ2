@@ -1,0 +1,96 @@
+spring:
+  profiles:
+    active: tst
+
+#spring.batch.job.enabled: false
+
+#Liquibase Configuration
+spring.liquibase.change-log: classpath:/db/master.xml
+
+spring.jpa.show-sql: true
+
+# c3p0  pooling
+hibernate.c3p0.max_size: 20
+hibernate.c3p0.min_size: 5
+hibernate.c3p0.idle_test_period: 600
+
+---
+
+spring:
+  profiles: dev
+
+app.batch:
+    chunkSize:    10
+    partitions:   5
+    threads:      5
+
+logging:
+  file: /tmp/ws/application.log
+  level:
+    com.accenture.liq: debug
+  
+loan.iq:
+  #Server config
+  hostname: udevliq01
+  portnumber: 9000
+  api_lock_release_time: 60000
+      
+  # Default input/output settings
+  source:
+    output:
+      folder: /tmp/ws/
+      file: application.txt
+      
+  # Delimiter
+  report.delimiter: ""
+
+# Oracle Persistence properties
+persistence:
+  liq:    
+    extended.properties: hibernate.dialect:org.hibernate.dialect.Oracle10gDialect
+    jdbc:
+      driver: oracle.jdbc.driver.OracleDriver
+      url: jdbc:oracle:thin:@//utstex-scan.compassbnk.com:1575/SYNDEV
+      username: liq741
+      password: ls2user4dev
+  
+---
+
+spring:
+  profiles: tst
+
+app.batch:
+    chunkSize:    50
+    partitions:   10
+    threads:      10
+
+logging:
+  file: /tmp/ws/application.log
+  level:
+    com.accenture.liq: debug
+    org.springframework: error
+  
+loan.iq:
+  #Server config
+  hostname: utstliq01
+  portnumber: 9000
+  api_lock_release_time: 60000
+  
+  # Default input/output settings
+  source:
+    output:
+      folder: /tmp/ws/
+      file: application.txt
+      
+  # Delimiter
+  report.delimiter: ""
+  
+ # Oracle Persistence properties
+persistence:
+  liq:
+    extended.properties: hibernate.dialect:org.hibernate.dialect.Oracle10gDialect
+    jdbc:
+      driver: oracle.jdbc.driver.OracleDriver
+      url: jdbc:oracle:thin:@//utstex-scan.compassbnk.com:1575/SYNTST
+      username: liq741
+      password: ls2user4tst

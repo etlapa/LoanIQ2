@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!DOCTYPE project>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<include file="/db/flat_file_base_data.xml" />
+	<include file="/db/flat_file_reduced_tables.xml" />
+	<include file="/db/flat_file_common_data.xml" />
+	<include file="/db/flat_file_facility_data.xml"/>
+	<include file="/db/flat_file_sublimit_data.xml"/>
+	<include file="/db/flat_file_outstanding_data.xml"/>
+	<include file="/db/flat_file_general_data.xml"/>
+	<include file="/db/flat_file_views.xml"/>
+	<include file="/db/flat_file_functions.xml"/>
+
+	<!-- Refactoring BO tables -->
+	<include file="/db/flat_file_bo_data.xml"/>
+	
+	<!-- CR182 -->
+	<include file="/db/release_update_01.xml"/>
+	<include file="/db/release_update_02.xml"/>
+	<include file="/db/release_update_03.xml"/>
+	<!-- CR184 -->
+	<include file="/db/release_update_04.xml"/>
+
+	<!-- Release 1 -->
+	<include file="/db/release_update_05.xml"/>
+	
+	<!-- Release 2 -->
+	<include file="/db/release_update_06.xml"/>
+	
+	<!-- Release 3 -->
+	<include file="/db/release_update_07.xml"/>
+	
+	<!-- Release 3 (BAU-13594) -->
+	<include file="/db/release_update_08.xml"/>
+	
+	<!-- Release 3 (BAU-13610) -->
+	<include file="/db/release_update_09.xml"/>
+	
+	<!-- Release 3 (BAU-13615) -->
+	<include file="/db/release_update_10.xml"/>
+	<include file="/db/release_update_11.xml"/>
+	
+	<!-- BAU-13635 -->
+	<include file="/db/release_update_12.xml"/>
+	
+	<!-- BAU-13649 -->
+	<include file="/db/release_update_13.xml"/>
+		
+</databaseChangeLog> 

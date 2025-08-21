@@ -1,0 +1,130 @@
+spring:
+    profiles:
+      active: pep_new_inquiry_tst
+
+    batch.job.enabled: false
+
+#Liquibase Configuration
+    liquibase.change-log: classpath:/db/master.xml
+
+# c3p0  pooling
+hibernate.c3p0.max_size: 20
+hibernate.c3p0.min_size: 5
+hibernate.c3p0.idle_test_period: 600
+
+#logging.config: classpath:logback.xml
+loan.iq:
+    source:
+        output:
+            file: pep_plus.txt
+      
+    # Delimiter
+    report.delimiter: "|"
+
+persistence:
+    liq:
+        extended.properties: hibernate.dialect:org.hibernate.dialect.Oracle10gDialect
+        jdbc:
+            driver: oracle.jdbc.driver.OracleDriver
+
+---
+#****************************************************DEV PROFILE****************************************************
+spring:
+    profiles: pep_new_inquiry_dev
+
+app.batch:
+    chunkSize:    10
+    partitions:   5
+    threads:      5
+  
+  
+loan.iq:
+#Server config
+    hostname: udevliq01
+    portnumber: 9000
+# Default input/output settings
+    source:
+        output:
+            folder: /tmp/nacha/
+
+
+persistence:
+    liq:    
+        jdbc:
+          url: jdbc:oracle:thin:@//utstex-scan.compassbnk.com:1575/SYNDEV
+          username: liq741
+          password: ls2user4dev
+
+logging:
+    level:
+        com.accenture.liq.pep: DEBUG
+        org.springframework: DEBUG
+        org.hibernate:
+            SQL: DEBUG
+    file: /tmp/nacha/pep_new_inquiry_application.log    
+---
+#****************************************************TEST PROFILE****************************************************
+spring:
+    profiles: pep_new_inquiry_tst
+
+app.batch:
+    chunkSize:    50
+    partitions:   10
+    threads:      10
+  
+loan.iq:
+#Server config
+    hostname: utstliq01
+    portnumber: 9000
+# Default input/output settings
+    source:
+        output:
+            folder: /tmp/nacha/
+
+persistence:
+    liq:
+        jdbc:
+            url: jdbc:oracle:thin:@//utstex-scan.compassbnk.com:1575/SYNTST
+            username: liq741
+            password: ls2user4tst
+logging:
+    level:
+        com.accenture.liq.pep: DEBUG
+        org.springframework: DEBUG
+        org.hibernate:
+            SQL: DEBUG
+    file: /tmp/nacha/pep_new_inquiry_application.log
+    
+---
+#****************************************************UAT PROFILE****************************************************
+spring:
+    profiles: pep_new_inquiry_uat
+
+app.batch:
+    chunkSize:    50
+    partitions:   10
+    threads:      10
+  
+loan.iq:
+    #Server config
+    hostname: uuatliq01
+    portnumber: 9000
+    # Default input/output settings
+    source:
+        output:
+            folder: /u01/extracts/output/uat/accenture-loaniq-pep-new-inquiry/
+
+persistence:
+    liq:
+        jdbc:
+            url: jdbc:oracle:thin:@//utstex-scan.compassbnk.com:1575/SYNPRE
+            username: LIQUAT
+            password: ls2user4uat
+        
+logging:
+    level:
+        com.accenture.liq.pep: WARN
+        org.springframework: WARN
+        org.hibernate:
+            SQL: WARN
+    file: /u01/extracts/logs/uat/pep_new_inquiry/pep_new_inquiry_application.log

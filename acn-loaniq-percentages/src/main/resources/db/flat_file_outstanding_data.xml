@@ -1,0 +1,60 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<changeSet id="01-creating-flat_file_outstanding_data" author="martin.tlapa">
+		<preConditions onFail="MARK_RAN" onFailMessage="ACN_PERCEN_OUTSTANDING_DATA table exist">
+			<not>
+				<tableExists tableName="ACN_PERCEN_OUTSTANDING_DATA" />
+			</not>
+		</preConditions>
+		<createTable tableName="ACN_PERCEN_OUTSTANDING_DATA">
+			<column name="ODT_ID" type="NUMBER" >
+				<constraints primaryKey="true" />
+			</column>
+			<column name="ODT_BDT_ID" type="NUMBER" />
+			
+			<column name="BWOE_C_DISC_CODE_IND" type="VARCHAR(1)" />
+			<column name="BWOE_C_IRS_1098_IND" type="VARCHAR(1)" />
+			<column name="BWOE_C_PRIN_PD_MTD" type="DECIMAL(28,3)" />
+			<column name="BWOE_C_LST_BILL_DT" type="DATE" />
+			<column name="BWOE_C_DT_LAST_PRIN_PYMT" type="DATE" />
+			<column name="BWOE_C_CPR_EFF_FROM_DT" type="DATE" />
+			<column name="BWOE_C_CPR_EFF_THRU_DT" type="DATE" />
+			<column name="BWOE_C_CPR_BILL_DUE_DT_3" type="DATE" />
+			<column name="BWOE_C_CPR_GRACE_PERIOD" type="DECIMAL(3)" />
+			<column name="BWOE_C_CPR_COLL_METH" type="VARCHAR(4)" />
+			<column name="BWOE_C_CPR_CHARGE_ACCOUNT" type="VARCHAR(9)" />
+			<column name="BWOE_C_CPR_ROUTING_TRANSIT" type="VARCHAR(34)" />
+			<column name="BWOE_C_CPR_AMOUNT_DUE" type="DECIMAL(28,3)" />
+			<column name="BWOE_C_CPR_REPAY_TYPE" type="VARCHAR(5)" />
+			<column name="BWOE_C_CPR_PERCENT_DUE" type="DECIMAL(15,14)" />
+			<column name="BWOE_C_PR_CURR_INSTALLMENT" type="DECIMAL(4)" />
+			<column name="BWOE_C_CPR_LEAD_DAYS" type="DECIMAL(2)" />
+
+		</createTable>
+	</changeSet>
+<!--	For Oracle 11c
+	<changeSet id="02-creating-outstanding_data-sequence" author="martin.tlapa" dbms="oracle">
+	    <createSequence 
+				sequenceName="ODT_ID_SEQ"
+	    		startValue="1"
+				incrementBy="1" />
+	</changeSet>
+	
+	<changeSet id="03-creating-outstanding_data-trigger" author="martin.tlapa" dbms="oracle">
+	    <sql endDelimiter="/"><![CDATA[
+			CREATE TRIGGER TRG_ODT_ID
+			BEFORE INSERT ON ACN_PERCEN_OUTSTANDING_DATA
+			FOR EACH ROW
+			BEGIN
+			    SELECT ODT_ID_SEQ.NEXTVAL
+			    INTO :new.ODT_ID
+			    FROM dual;
+			END;
+			/
+	    ]]></sql>
+    </changeSet>
+ -->
+</databaseChangeLog>

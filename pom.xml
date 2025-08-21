@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.accenture.liq</groupId>
+    <artifactId>acn-loaniq-project</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <properties>
+        <java.version>1.8</java.version>
+        <!-- Generic properties -->
+        <acn.common.liq.version>0.1.8-SNAPSHOT</acn.common.liq.version>
+        <acn.common.api.version>0.2.9-SNAPSHOT</acn.common.api.version>
+        <acn.common.db.version>0.2.4-SNAPSHOT</acn.common.db.version>
+        
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <maven.compiler.version>3.7.0</maven.compiler.version>
+        <maven.surefire.version>2.19.1</maven.surefire.version>
+        <maven.surefire.report.version>2.19.1</maven.surefire.report.version>
+        <oracle.driver.version>12.1.0.1</oracle.driver.version>
+        <spring.boot.version>2.0.0.RELEASE</spring.boot.version>
+        <junit.platform.version>1.1.0</junit.platform.version>
+        <junit.jupiter.version>5.1.0</junit.jupiter.version>
+        <junit.vintage.version>5.1.0</junit.vintage.version>
+        <junit.existing.version>4.12</junit.existing.version>
+        <lombok.version>1.16.18</lombok.version>
+    </properties>
+
+    <modules>
+        <module>acn-loaniq-liq-common</module>
+        <module>acn-loaniq-api-common</module>
+        <module>acn-loaniq-db-common</module>
+        
+        <module>loaniq-billpayment</module>
+        <module>loaniq-fxrates-update</module>
+		<module>loaniq-indices-update</module>
+		<module>loaniq-nacha</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-parent</artifactId>
+                <version>${spring.boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>   
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter</artifactId>
+                <version>${spring.boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-batch</artifactId>
+                <version>${spring.boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.accenture.liq</groupId>
+			    <artifactId>acn-loaniq-liq-common</artifactId>
+                <version>${acn.common.liq.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.accenture.liq.api</groupId>
+			    <artifactId>acn-loaniq-api-common</artifactId>
+                <version>${acn.common.api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.accenture.liq.db</groupId>
+			    <artifactId>acn-loaniq-db-common</artifactId>
+                <version>${acn.common.db.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Spring Boot Dependency Management -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+		</dependency>
+        <!-- Import Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+		</dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven.compiler.version}</version>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven.surefire.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.junit.platform</groupId>
+                        <artifactId>junit-platform-surefire-provider</artifactId>
+                        <version>${junit.platform.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.junit.jupiter</groupId>
+                        <artifactId>junit-jupiter-engine</artifactId>
+                        <version>${junit.jupiter.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.junit.vintage</groupId>
+                        <artifactId>junit-vintage-engine</artifactId>
+                        <version>${junit.vintage.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

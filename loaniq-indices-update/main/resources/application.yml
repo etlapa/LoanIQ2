@@ -1,0 +1,32 @@
+spring:
+  profiles:
+    active: dev
+
+spring.batch.job.enabled: false
+
+---
+
+spring:
+  profiles: dev
+
+logging:
+  file: /tmp/indices/indices_update.log
+  level:
+    com.accenture.loan.iq: debug  
+
+#Server config
+loan.iq:
+  hostname: udevliq01
+  portnumber: 9000
+
+# Default input/output settings
+  source:
+    input:
+      folder: /tmp/indices/
+      file: BloombergSample.txt
+    output:
+      folder: /tmp/indices/
+      file: indices_update_summary.txt
+      
+  # Delimiter
+  report.delimiter: ""

@@ -1,0 +1,69 @@
+spring:
+  profiles:
+    active: dev
+
+spring.batch.job.enabled: false
+
+---
+
+spring:
+  profiles: dev
+
+app.batch:
+    chunkSize:    10
+    partitions:   5 
+    threads:      5
+
+logging:
+  file: /tmp/application.log
+  level:
+    com.accenture.loan.iq: debug
+  
+loan.iq:
+  #Server config
+  hostname: udevliq01
+  portnumber: 9000
+  
+  # Default input/output settings
+  source:
+    input:
+      folder: /tmp/
+      file: application.xml
+    output:
+      folder: /tmp/
+      file: application.txt
+      
+  # Delimiter
+  report.delimiter: "|"
+  
+---
+
+spring:
+  profiles: tst
+
+app.batch:
+    chunkSize:    200
+    partitions:   40
+    threads:      40
+
+logging:
+  file: /tmp/application.log
+  level:
+    com.accenture.loan.iq: debug
+  
+loan.iq:
+  #Server config
+  hostname: utstliq01
+  portnumber: 9000
+  
+  # Default input/output settings
+  source:
+    input:
+      folder: /tmp/
+      file: application.xml
+    output:
+      folder: /tmp/
+      file: application.txt
+      
+  # Delimiter
+  report.delimiter: ""

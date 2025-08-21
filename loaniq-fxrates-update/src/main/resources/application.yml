@@ -1,0 +1,89 @@
+spring:
+    profiles:
+        active: dev
+
+---
+#****************************************************DEV PROFILE****************************************************
+spring:
+    profiles: dev
+
+logging:
+    level:
+        com.accenture.liq: DEBUG
+        org.springframework: DEBUG
+    file: /tmp/fxrate/fxrate_application.log
+
+#TODO: review all parameters
+
+loan.iq:
+  #Server config
+  hostname: udevliq01
+  portnumber: 9000
+
+  # Default input/output settings
+  source:
+    input:
+      folder: /tmp/fxrate/
+      file: SummitFile_AC_USA_PRICES
+    output:
+      folder: /tmp/fxrate/
+      file: report.txt
+
+  # Delimiter
+  report.delimiter: ""
+
+---
+#****************************************************TEST PROFILE****************************************************
+spring:
+    profiles: tst
+
+logging:
+    level:
+        com.accenture.liq: DEBUG
+        org.springframework: DEBUG
+    file: /tmp/fxrate/fxrate_application.log
+    
+loan.iq:
+  #Server config
+  hostname: utstliq01
+  portnumber: 9000
+    
+  # Default input/output settings
+  source:
+    input:
+      folder: /tmp/fxrate/
+      file: SummitFile_AC_USA_PRICES
+    output:
+      folder: /tmp/fxrate/
+      file: report.txt
+    
+  # Delimiter
+  report.delimiter: ""
+
+---
+#****************************************************UAT PROFILE****************************************************
+spring:
+    profiles: uat
+
+logging:
+    level:
+        com.accenture.liq: DEBUG
+        org.springframework: warn
+    file: /tmp/fxrate/fxrate_application.log
+    
+loan.iq:
+  #Server config
+  hostname: uuatliq01
+  portnumber: 9000
+    
+  # Default input/output settings
+  source:
+    input:
+      folder: /tmp/fxrate/
+      file: SummitFile_AC_USA_PRICES
+    output:
+      folder: /tmp/fxrate/
+      file: report.txt
+    
+  # Delimiter
+  report.delimiter: ""

@@ -1,0 +1,32 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<changeSet id="01-rt-creating-acn_percen_most_recent_dates" author="martin.tlapa">
+		<preConditions onFail="MARK_RAN" onFailMessage="ACN_PERCEN_MOST_RECENT_DATES table exist">
+			<not>
+				<tableExists tableName="ACN_PERCEN_MOST_RECENT_DATES" />
+			</not>
+		</preConditions>
+		<createTable tableName="ACN_PERCEN_MOST_RECENT_DATES">
+			<column name="MST_TYPE" type="VARCHAR(3)" />
+			<column name="MST_OST_RID_OUTSTANDNG" type="VARCHAR(8)" />
+			<column name="MST_TSP_REC_CREATE" type="DATE" />
+		</createTable>
+	</changeSet>
+
+	<changeSet id="02-rt-creating-acn_percen_most_recent_dates" author="martin.tlapa">
+		<preConditions onFail="MARK_RAN" onFailMessage="ACN_PERCEN_GL_ENTRY table exist">
+			<not>
+				<tableExists tableName="ACN_PERCEN_GL_ENTRY" />
+			</not>
+		</preConditions>
+		<createTable tableName="ACN_PERCEN_GL_ENTRY">
+			<column name="GLE_CDE_GL_ACCOUNT" type="VARCHAR(15)" />
+			<column name="GLE_PID_FACILITY" type="VARCHAR(8)" />
+			<column name="GLE_RID_OUTSTANDNG" type="VARCHAR(8)" />
+		</createTable>
+	</changeSet>
+ 
+</databaseChangeLog>

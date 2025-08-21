@@ -1,0 +1,61 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<changeSet id="01-creating-flat_file_common_data" author="martin.tlapa">
+		<preConditions onFail="MARK_RAN" onFailMessage="ACN_PERCEN_COMMON_DATA table exist">
+			<not>
+				<tableExists tableName="ACN_PERCEN_COMMON_DATA" />
+			</not>
+		</preConditions>
+		<createTable tableName="ACN_PERCEN_COMMON_DATA">
+			<column name="CDT_ID" type="NUMBER" >
+				<constraints primaryKey="true" />
+			</column>
+			<column name="CDT_BDT_ID" type="NUMBER" />
+			
+			<column name="BWOE_OBR_BANK" type="VARCHAR(3)" />
+			<column name="DEAL_NAME" type="VARCHAR(15)" />
+			<column name="BWOE_OBR_NAME" type="VARCHAR(140)" />
+			<column name="BWOE_OBR_ADDRESS_1" type="VARCHAR(36)" />
+			<column name="BWOE_OBR_ADDRESS_2" type="VARCHAR(36)" />
+			<column name="BWOE_OBR_CITY" type="VARCHAR(35)" />
+			<column name="BWOE_OBR_STATE" type="VARCHAR(2)" />
+			<column name="BWOE_OBR_ZIP" type="VARCHAR(10)" />
+			<column name="BWOE_OBR_ADDRESS_3" type="VARCHAR(36)" />
+			<column name="BWOE_OBR_ADDRESS_4" type="VARCHAR(36)" />
+			<column name="BWOE_OBR_TELEPHONE_1" type="VARCHAR(40)" />
+			<column name="BWOE_OBR_SSN_ID" type="VARCHAR(9)" />
+			<column name="BWOE_OBR_TAX_ID" type="VARCHAR(9)" />
+			<column name="BWOE_OBR_CIF_NO" type="VARCHAR(8)" />
+			<column name="BWOE_OGR_OLD_OBLIGOR" type="VARCHAR(30)" />
+			<column name="BWOE_OBR_CRA_BUSINESS" type="VARCHAR(1)" />
+			<column name="BWOE_OBR_DT_LST_CHANGE" type="DATE" />
+			<column name="BWOE_OBR_OBLIGOR_TYPE" type="VARCHAR(5)" />
+
+		</createTable>
+	</changeSet>
+<!--	For Oracle 11c
+	<changeSet id="02-creating-common_data-sequence" author="martin.tlapa" dbms="oracle">
+	    <createSequence 
+				sequenceName="CDT_ID_SEQ"
+	    		startValue="1"
+				incrementBy="1" />
+	</changeSet>
+	
+	<changeSet id="03-creating-common_data-trigger" author="martin.tlapa" dbms="oracle">
+	    <sql endDelimiter="/"><![CDATA[
+			CREATE TRIGGER TRG_CDT_ID
+			BEFORE INSERT ON ACN_PERCEN_COMMON_DATA
+			FOR EACH ROW
+			BEGIN
+			    SELECT CDT_ID_SEQ.NEXTVAL
+			    INTO :new.CDT_ID
+			    FROM dual;
+			END;
+			/
+	    ]]></sql>
+    </changeSet>
+-->
+</databaseChangeLog>

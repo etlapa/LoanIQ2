@@ -1,0 +1,157 @@
+spring:
+  profiles:
+    active: dev
+
+spring.batch.job.enabled: false
+
+#Liquibase Configuration
+liquibase.change-log: classpath:/db/master.xml
+
+# c3p0  pooling
+hibernate.c3p0.max_size: 20
+hibernate.c3p0.min_size: 5
+hibernate.c3p0.idle_test_period: 600
+
+#logging.config: classpath:logback.xml
+
+---
+
+spring:
+  profiles: dev
+
+app.batch:
+    chunkSize:    1
+    partitions:   1 
+    threads:      1
+  
+logging:
+  level:
+    com.accenture.loan.iq: debug
+    org.hibernate:
+      SQL: debug
+    
+#Optional
+  file: /tmp/bancware-calculations.log
+  
+loan.iq:
+#Server config
+  hostname: udevliq01
+  portnumber: 9000
+  
+# Default input/output settings
+  source:
+    input:
+      folder: /tmp/
+      file: bancware-calculations.xml
+    output:
+      folder: /tmp/
+      file: bancware-calculations.txt
+      
+# Delimiter
+  report.delimiter: "|"
+
+persistence:
+# MariaDb Persistence properties
+#  tmp:
+#    db_location: /tmp/mariadb    
+#    extended.properties: hibernate.dialect:org.hibernate.dialect.MySQL5Dialect
+#    jdbc:
+#      driver: org.mariadb.jdbc.Driver
+#      url: jdbc:mariadb://127.0.0.1:3306/bancware?createDatabaseIfNotExist=true&autoReconnect=true&useSSL=false
+#      username: root
+#      password: 
+# H2 Persistence properties
+#  tmp:
+#    extended.properties: hibernate.dialect:org.hibernate.dialect.H2Dialect
+#    jdbc:
+#      driver: org.h2.Driver
+#      url: jdbc:h2:mem:AZ;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+#      username: sa
+#      password:
+# MySQL Persistence properties
+  tmp:
+    extended.properties: hibernate.dialect:org.hibernate.dialect.MySQL5Dialect
+    jdbc:
+      driver: com.mysql.jdbc.Driver
+      url: jdbc:mariadb://127.0.0.1:3306/bancware?createDatabaseIfNotExist=true&autoReconnect=true&useSSL=false
+      username: root
+      password: 123
+# Oracle Persistence properties
+  liq:    
+    extended.properties: hibernate.dialect:org.hibernate.dialect.Oracle10gDialect
+    jdbc:
+      driver: oracle.jdbc.driver.OracleDriver
+      url: jdbc:oracle:thin:@//racm9kdev-cluster-scan.compassbnk.com:1575/SYNDEV
+      username: liq741
+      password: ls2user4dev
+    
+---
+
+spring:
+  profiles: tst
+
+app.batch:
+    chunkSize:    50
+    partitions:   10
+    threads:      10
+
+logging:
+  level:
+    com.accenture.loan.iq: DEBUG
+    org.hibernate:
+      SQL: debug
+    
+#Optional
+  file: /tmp/bancware-calculations.log
+  
+loan.iq:
+#Server config
+  hostname: utstliq01
+  portnumber: 9000
+  
+# Default input/output settings
+  source:
+    input:
+      folder: /tmp/
+      file: bancware-calculations.xml
+    output:
+      folder: /tmp/
+      file: bancware-calculations.txt
+      
+# Delimiter
+  report.delimiter: ""
+
+persistence:
+# MariaDb Persistence properties
+#  tmp:
+#    db_location: /tmp/mariadb    
+#    extended.properties: hibernate.dialect:org.hibernate.dialect.MySQL5Dialect
+#    jdbc:
+#      driver: org.mariadb.jdbc.Driver
+#      url: jdbc:mariadb://127.0.0.1:3306/bancware?createDatabaseIfNotExist=true&autoReconnect=true&useSSL=false
+#      username: root
+#      password: 
+# H2 Persistence properties
+#  tmp:
+#    extended.properties: hibernate.dialect:org.hibernate.dialect.H2Dialect
+#    jdbc:
+#      driver: org.h2.Driver
+#      url: jdbc:h2:mem:AZ;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+#      username: sa
+#      password:
+# MySQL Persistence properties
+  tmp:
+    extended.properties: hibernate.dialect:org.hibernate.dialect.MySQL5Dialect
+    jdbc:
+      driver: com.mysql.jdbc.Driver
+      url: jdbc:mysql://127.0.0.1:3306/bancware?createDatabaseIfNotExist=true&autoReconnect=true&useSSL=false
+      username: root
+      password: 123
+# Oracle Persistence properties
+  liq:
+    extended.properties: hibernate.dialect:org.hibernate.dialect.Oracle10gDialect
+    jdbc:
+      driver: oracle.jdbc.driver.OracleDriver
+      url: jdbc:oracle:thin:@//racm9kdev-cluster-scan.compassbnk.com:1575/SYNTST
+      username: liq741
+      password: ls2user4tst

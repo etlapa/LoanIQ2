@@ -1,0 +1,51 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<changeSet id="01-creating-flat_file_sublimit_data" author="martin.tlapa">
+		<preConditions onFail="MARK_RAN" onFailMessage="ACN_PERCEN_SUBLIMIT_DATA table exist">
+			<not>
+				<tableExists tableName="ACN_PERCEN_SUBLIMIT_DATA" />
+			</not>
+		</preConditions>
+		<createTable tableName="ACN_PERCEN_SUBLIMIT_DATA">
+			<column name="SDT_ID" type="NUMBER" >
+				<constraints primaryKey="true" />
+			</column>
+			<column name="SDT_BDT_ID" type="NUMBER" />
+			
+			<column name="FSB_AMT_GLOBL_CURR" type="DECIMAL(28,3)" />
+			<column name="FACILITY_LENDER_SUBLIMIT" type="DECIMAL(28,3)" />
+			<column name="FSB_CDE_SUBLIM_CCY" type="VARCHAR(5)" />
+			<column name="FSB_DTE_EFFECTIVE" type="DATE" />
+			<column name="FSB_DTE_EXPIRY" type="DATE" />
+			<column name="FSB_DTE_FINAL_MAT" type="DATE" />
+			<column name="FSB_NME_SUBLIMIT" type="VARCHAR(30)" />
+			<column name="FSB_PID_SUBLIMIT" type="VARCHAR(8)" />
+
+		</createTable>
+	</changeSet>
+<!--	For Oracle 11c
+	<changeSet id="02-creating-sublimit_data-sequence" author="martin.tlapa" dbms="oracle">
+	    <createSequence 
+				sequenceName="SDT_ID_SEQ"
+	    		startValue="1"
+				incrementBy="1" />
+	</changeSet>
+	
+	<changeSet id="03-creating-sublimit_data-trigger" author="martin.tlapa" dbms="oracle">
+	    <sql endDelimiter="/"><![CDATA[
+			CREATE TRIGGER TRG_SDT_ID
+			BEFORE INSERT ON ACN_PERCEN_SUBLIMIT_DATA
+			FOR EACH ROW
+			BEGIN
+			    SELECT SDT_ID_SEQ.NEXTVAL
+			    INTO :new.SDT_ID
+			    FROM dual;
+			END;
+			/
+	    ]]></sql>
+    </changeSet>
+-->
+</databaseChangeLog>

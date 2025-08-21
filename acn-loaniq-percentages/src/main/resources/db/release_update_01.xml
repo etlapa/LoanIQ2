@@ -1,0 +1,138 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<changeSet id="05-updating-function_getSyndPartType_02" author="martin.tlapa" dbms="oracle">
+		<comment>Filtering out only closed transactions</comment>
+		<sql endDelimiter="/"><![CDATA[
+			CREATE OR REPLACE FUNCTION getSyndPartType(dealId VARCHAR, hostBank2 VARCHAR, billatInd NUMBER) 
+			RETURN CHAR IS 
+			    syndPartType CHAR(1);
+			    hostBank VARCHAR(8);
+			BEGIN
+			    -- if billatInd=1 then SYND-PART-BILAT-IND
+			    -- else Bought-Sold-ind defined at Synd_Part_Bought_Sold in C111
+			
+			    -- More than one can be found
+			    SELECT FST_CID_LENDER INTO hostBank FROM (
+			        SELECT DISTINCT FST_CID_LENDER
+			        FROM VLS_FAC_SG_SHR JOIN VLS_DEAL ON FST_PID_DEAL=DEA_PID_DEAL
+			        WHERE DEA_CDE_DEAL_STAT IN ('AGENT','CLOSE') AND DEA_PID_DEAL=dealId AND FST_IND_HOST_BANK='Y'
+			    ) WHERE ROWNUM = 1;
+			
+			    SELECT 
+			    CASE WHEN 
+			        -- Step 1
+			        (SELECT COUNT(DAD_CID_CUST_ID) FROM VLS_DEAL_ADMIN WHERE DAD_PID_DEAL=dealId AND DAD_CID_CUST_ID=hostBank)>0
+			    THEN 
+			        -- It's admin case
+			        CASE WHEN
+			            -- Step 2 Admin
+			            (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD' 
+			                AND IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=hostBank)>0
+			        THEN
+			            CASE WHEN
+							-- Step 3a
+			                (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD' 
+			                    AND IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                    AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=hostBank)>0
+			                OR
+			                (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD' 
+			                    AND IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY' 
+			                    AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=hostBank)>0
+			            THEN
+			                -- Same return value for both cases
+			                'S'
+			            ELSE
+							-- Step 3b
+			                CASE WHEN
+			                    (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                        AND IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                        AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=hostBank)=0
+			                    AND
+			                    (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                        AND IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY' 
+			                        AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=hostBank)=0
+			                    AND
+								-- Step 4b
+			                    (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                        AND IDE_CDE_INV_TYPE='PART' AND IDE_CDE_TRANS_TYPE='SELL'
+			                        AND IDE_PID_DEAL=dealId AND IDE_CID_SELLER=hostBank)>0
+			                THEN
+			                    CASE WHEN billatInd=1 THEN 'P' ELSE 'S' END
+			                ELSE
+							-- Step 3c
+			                    CASE WHEN
+			                        ((SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                            AND IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                            AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=hostBank)=0
+			                        AND
+			                        (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                            AND IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY' 
+			                            AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=hostBank)=0)
+			                        AND
+									-- Step 4c
+			                        (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                            AND IDE_CDE_INV_TYPE='PART' AND IDE_CDE_TRANS_TYPE='SELL'
+			                            AND IDE_PID_DEAL=dealId AND IDE_CID_SELLER=hostBank)=0
+			                    THEN
+			                        CASE WHEN billatInd=1 THEN 'B' ELSE '' END
+			                    ELSE
+			                        -- Case not specified
+			                        ''
+			                    END
+			                END
+			            END
+			        ELSE
+			            -- Case not specified
+			            ''
+			        END
+			    ELSE 
+			        -- Not admin case
+			        CASE WHEN
+						-- Step 2b Not admin
+			            (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                AND IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=hostBank)=0
+			            AND
+			            (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                AND IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY'
+			                AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=hostBank)=0
+			            AND
+						-- Step 3b
+			            (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                AND IDE_CDE_INV_TYPE='PART' AND IDE_CDE_TRANS_TYPE='BUY'
+			                AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=hostBank)>0
+			        THEN
+			            CASE WHEN billatInd=1 THEN 'P' ELSE 'B' END
+			        ELSE
+			            CASE WHEN
+							-- Step 2a
+			                (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                    AND IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                    AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=hostBank)=0
+			                AND
+							-- Step 3a
+			                (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_OBJ_STATE = 'CLSD'
+			                    AND IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY'
+			                    AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=hostBank)>0
+			            THEN
+			                CASE WHEN billatInd=1 THEN 'S' ELSE 'B' END
+			            ELSE
+			                -- Case not specified
+			                ''
+			            END
+			        END
+			    END
+			    INTO syndPartType
+			    FROM dual;
+			
+			    RETURN ( syndPartType );
+			END;
+			/
+		]]></sql>
+    </changeSet>
+
+</databaseChangeLog>

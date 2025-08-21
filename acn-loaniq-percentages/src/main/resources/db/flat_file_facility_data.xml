@@ -1,0 +1,49 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<changeSet id="01-creating-flat_file_facility_data" author="martin.tlapa">
+		<preConditions onFail="MARK_RAN" onFailMessage="ACN_PERCEN_FACILITY_DATA table exist">
+			<not>
+				<tableExists tableName="ACN_PERCEN_FACILITY_DATA" />
+			</not>
+		</preConditions>
+		<createTable tableName="ACN_PERCEN_FACILITY_DATA">
+			<column name="FDT_ID" type="NUMBER" >
+				<constraints primaryKey="true" />
+			</column>
+			<column name="FDT_BDT_ID" type="NUMBER" />
+			
+			<column name="BWOE_F_CLOSED_IND" type="VARCHAR(1)" />
+			<column name="BWOE_F_DT_LAST_COMM_BAL" type="DATE" />
+			<column name="BWOE_F_ADVISED_COMM_IND" type="VARCHAR(1)" />
+			<column name="BWOE_F_COMM_BAL_CUMM_BAL_MTD" type="DECIMAL(28,3)" />
+			<column name="BWOE_F_EFF_DT_COMM_CLOSE" type="DATE" />
+
+		</createTable>
+	</changeSet>
+ 
+<!--	For Oracle 11c
+	<changeSet id="02-creating-facility_data-sequence" author="martin.tlapa" dbms="oracle">
+	    <createSequence 
+				sequenceName="FDT_ID_SEQ"
+	    		startValue="1"
+				incrementBy="1" />
+	</changeSet>
+	
+	<changeSet id="03-creating-facility_data-trigger" author="martin.tlapa" dbms="oracle">
+	    <sql endDelimiter="/"><![CDATA[
+			CREATE TRIGGER TRG_FDT_ID
+			BEFORE INSERT ON ACN_PERCEN_FACILITY_DATA
+			FOR EACH ROW
+			BEGIN
+			    SELECT FDT_ID_SEQ.NEXTVAL
+			    INTO :new.FDT_ID
+			    FROM dual;
+			END;
+			/
+	    ]]></sql>
+    </changeSet>
+-->
+</databaseChangeLog>

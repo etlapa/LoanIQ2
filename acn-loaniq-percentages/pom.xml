@@ -1,0 +1,36 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<url>http://maven.apache.org</url>
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>com.accenture.liq.percentages</groupId>
+	<artifactId>bancware-percentages</artifactId>
+	<version>0.4.3-SNAPSHOT</version>
+
+	<name>bancware-percentages</name>
+	<description>Percentages are not rounded off (0.1.3 does)</description>
+
+	<parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.0.0.RELEASE</version>
+	</parent>
+	
+	<dependencies>
+		<dependency>
+			<groupId>com.accenture.liq</groupId>
+		    <artifactId>acn-loaniq-common-entities</artifactId>
+		    <version>0.2.3-SNAPSHOT</version>
+		</dependency>
+	</dependencies>
+    <distributionManagement>
+        <repository>
+            <id>nexus_aws</id>
+            <url>https://nexus.bbvacompass.com/repository/maven-releases/</url>
+        </repository>
+        <snapshotRepository>
+            <id>nexus_aws</id>
+            <url>https://nexus.bbvacompass.com/repository/maven-snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+</project>

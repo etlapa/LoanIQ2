@@ -1,0 +1,65 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    
+    <modelVersion>4.0.0</modelVersion>
+	<groupId>com.accenture.liq.db</groupId>
+    <artifactId>acn-loaniq-db-common</artifactId>
+    <version>0.2.4-SNAPSHOT</version>
+    <url>http://maven.apache.org</url>
+    <packaging>jar</packaging>
+
+    <parent>
+	    <groupId>com.accenture.liq</groupId>
+	    <artifactId>acn-loaniq-project</artifactId>
+	    <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <properties>
+        <oracle.version>12.1.0.2</oracle.version>
+    </properties>
+
+    <dependencies>
+    	<dependency>
+			<groupId>com.accenture.liq</groupId>
+			<artifactId>acn-loaniq-liq-common</artifactId>
+		</dependency>
+        <dependency>
+            <groupId>org.liquibase</groupId>
+            <artifactId>liquibase-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-entitymanager</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-jpa</artifactId>
+        </dependency>
+		<dependency>
+		    <groupId>com.oracle</groupId>
+		    <artifactId>ojdbc7</artifactId>
+		    <version>${oracle.version}</version>
+		</dependency>
+        <!-- used for connection pooling -->
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-c3p0</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjweaver</artifactId>
+        </dependency>
+    </dependencies>
+    <!--
+    <distributionManagement>
+        <repository>
+            <id>nexus_aws</id>
+            <url>https://nexus.accenture.com/repository/maven-releases/</url>
+        </repository>
+        <snapshotRepository>
+            <id>nexus_aws</id>
+            <url>https://nexus.accenture.com/repository/maven-snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+    -->
+</project>

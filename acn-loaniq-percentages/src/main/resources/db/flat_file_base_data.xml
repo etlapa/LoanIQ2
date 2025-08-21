@@ -1,0 +1,71 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<changeSet id="01-creating-acn_percen_base_data" author="martin.tlapa">
+		<preConditions onFail="MARK_RAN" onFailMessage="ACN_PERCEN_BASE_DATA table exist">
+			<not>
+				<tableExists tableName="ACN_PERCEN_BASE_DATA" />
+			</not>
+		</preConditions>
+		<createTable tableName="ACN_PERCEN_BASE_DATA">
+			<column name="BDT_ID" type="NUMBER" autoIncrement="true" >
+				<constraints primaryKey="true" />
+			</column>
+			<column name="BWOE_OBR_OBLIGO" type="VARCHAR(8)" />
+			<column name="HOST_BANK_IND" type="VARCHAR(1)" />
+			<column name="DEAL_ID" type="VARCHAR(8)" >
+				<constraints nullable="false" />
+			</column>
+			<column name="FACILITY_ID" type="VARCHAR(8)" >
+				<constraints nullable="false" />
+			</column>
+			<column name="SUBLIMIT_ID" type="VARCHAR(8)" />
+			<column name="OUTSTANDING_ID" type="VARCHAR(8)" />
+	
+			<column name="AMOUNT" type="DECIMAL(31,15)" />
+			<column name="PERCENTAGE" type="DECIMAL(28,3)" />
+			<column name="PARTICIPANT" type="VARCHAR(1)" />
+			<column name="ORDER_TYPE" type="VARCHAR(1)" />
+	
+			<column name="BWOE_F_USED_BALANCE" type="DECIMAL(28,3)" />
+			<column name="BWOE_F_COMM_BALANCE" type="DECIMAL(28,3)" />
+			<column name="BWOE_F_AVAILABILITY" type="DECIMAL(28,3)" />
+			<column name="BWOE_C_ORIG_DISC_AMT" type="DECIMAL(28,3)" />
+			<column name="BWOE_C_CURR_UNEARN_DISC_AMT" type="DECIMAL(28,3)" />
+			<column name="BWOE_C_PRIN_PAST_DUE" type="DECIMAL(28,3)" />
+			
+			<column name="BWOE_C_CPR_BILL_PERIOD" type="VARCHAR(15)" />
+			<column name="BWOE_OBN_NET_BOOK_BAL" type="DECIMAL(28,3)" />
+			<column name="BWOE_OBN_PRS_BILL_PERIOD" type="VARCHAR(30)" />
+			<column name="BWOE_OBN_CAS_RATE" type="DECIMAL(15,14)" />
+			<column name="BWOE_OBN_CPS_PRIME_NO" type="VARCHAR(5)" />
+			<column name="BWOE_OBN_CPS_FLOOR" type="DECIMAL(15,14)" />
+			<column name="BWOE_OBN_CPS_CEILING" type="DECIMAL(15,14)" />
+
+		</createTable>
+	</changeSet>
+<!--	For Oracle 11c
+	<changeSet id="02-creating-sequence" author="martin.tlapa" dbms="oracle">
+	    <createSequence 
+				sequenceName="BDT_ID_SEQ"
+	    		startValue="1"
+				incrementBy="1" />
+	</changeSet>
+	
+	<changeSet id="03-creating-trigger" author="martin.tlapa" dbms="oracle">
+	    <sql endDelimiter="/"><![CDATA[
+	    	CREATE TRIGGER TRG_BDT_ID
+			BEFORE INSERT ON ACN_PERCEN_BASE_DATA
+			FOR EACH ROW
+			BEGIN
+			    SELECT BDT_ID_SEQ.NEXTVAL
+			    INTO :new.BDT_ID
+			    FROM dual;
+			END;
+			/
+	    ]]></sql>
+    </changeSet>
+ --> 
+</databaseChangeLog>

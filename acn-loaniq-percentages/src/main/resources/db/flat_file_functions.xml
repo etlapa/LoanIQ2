@@ -1,0 +1,142 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+
+	<!-- Copied in escrow-corelogic-adds too (same ID). Probably a common module/mechanism will be required for shared objects -->
+	<changeSet id="01-creating-function_getTodayData" author="martin.tlapa" dbms="oracle">
+		<comment>Creating function to get today's date based on LoanIQ data table</comment>
+		<sql endDelimiter="/"><![CDATA[
+			CREATE OR REPLACE FUNCTION getTodayDate
+			RETURN DATE IS todayDate DATE;
+			BEGIN
+			
+			    SELECT TRUNC(TO_DATE(ENV_TXT_VAR_VALUE,'MM-DD-YYYY')) 
+			    INTO todayDate
+			    FROM VLS_ENVIRONMENT WHERE UPPER(ENV_NME_VAR_NAME)=UPPER('Current Business Date') AND UPPER(ENV_NME_VAR_CLASS)=UPPER('ZUSCS');
+			
+			    RETURN(todayDate);
+			
+			END;
+			/
+		]]></sql>
+    </changeSet>
+
+	<changeSet id="02-creating-function_getFirstDateOfMonth" author="martin.tlapa" dbms="oracle">
+		<comment>Creating function to get first date of the month using getTodayDate</comment>
+		<sql endDelimiter="/"><![CDATA[
+			CREATE OR REPLACE FUNCTION getFirstDateOfMonth
+			RETURN DATE IS firstDateOfMonth DATE;
+			BEGIN
+			
+			    SELECT TRUNC(getTodayDate)-(TO_NUMBER(TO_CHAR(getTodayDate,'DD')) - 1) 
+			    INTO firstDateOfMonth
+			    FROM dual;
+			
+			    RETURN(firstDateOfMonth);
+			
+			END;
+			/
+		]]></sql>
+    </changeSet>
+ 
+	<changeSet id="03-creating-function_getSyndPartType" author="martin.tlapa" dbms="oracle">
+		<comment>Function to get Synd_Part_Bought_Sold values (C111)</comment>
+		<sql endDelimiter="/"><![CDATA[
+			CREATE OR REPLACE FUNCTION getSyndPartType(dealId VARCHAR, lender VARCHAR, billatInd NUMBER) 
+			RETURN VARCHAR IS 
+			    syndPartType VARCHAR(8);
+			BEGIN
+			    -- if billatInd=1 then SYND-PART-BILAT-IND
+			    -- else Bought-Sold-ind defined at Synd_Part_Bought_Sold in C111
+			
+			    SELECT 
+			    CASE WHEN 
+			        (SELECT COUNT(DAD_CID_CUST_ID) FROM VLS_DEAL_ADMIN WHERE DAD_PID_DEAL=dealId AND DAD_CID_CUST_ID=lender)>0
+			    THEN 
+			        -- It's admin case
+			        CASE WHEN
+			            (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=lender)>0
+			        THEN
+			            CASE WHEN
+			                (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                    AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=lender)>0
+			                OR
+			                (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY' 
+			                    AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=lender)>0
+			            THEN
+			                -- Same return value for both cases
+			                'S'
+			            ELSE
+			                CASE WHEN
+			                    (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                        AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=lender)=0
+			                    AND
+			                    (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY' 
+			                        AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=lender)=0
+			                    AND
+			                    (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PART' AND IDE_CDE_TRANS_TYPE='SELL'
+			                        AND IDE_PID_DEAL=dealId AND IDE_CID_SELLER=lender)>0
+			                THEN
+			                    CASE WHEN billatInd=1 THEN 'P' ELSE 'S' END
+			                ELSE
+			                    CASE WHEN
+			                        ((SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                            AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=lender)=0
+			                        OR
+			                        (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY' 
+			                            AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER!=lender)=0)
+			                        AND
+			                        (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PART' AND IDE_CDE_TRANS_TYPE='SELL'
+			                            AND IDE_PID_DEAL=dealId AND IDE_CID_SELLER=lender)=0
+			                    THEN
+			                        CASE WHEN billatInd=1 THEN 'B' ELSE '' END
+			                    ELSE
+			                        -- Case not specified
+			                        ''
+			                    END
+			                END
+			            END
+			        ELSE
+			            -- Case not specified
+			            ''
+			        END
+			    ELSE 
+			        -- Not admin case
+			        CASE WHEN
+			            (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=lender)=0
+			            AND
+			            (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY'
+			                AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=lender)=0
+			            AND
+			            (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PART' AND IDE_CDE_TRANS_TYPE='BUY'
+			                AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=lender)>0
+			        THEN
+			            CASE WHEN billatInd=1 THEN 'P' ELSE 'B' END
+			        ELSE
+			            CASE WHEN
+			                (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='PRI' AND IDE_CDE_TRANS_TYPE='ORIG' 
+			                    AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=lender)=0
+			                AND
+			                (SELECT COUNT(IDE_CID_BUYER) FROM VLS_INV_DEAL WHERE IDE_CDE_INV_TYPE='ASG' AND IDE_CDE_TRANS_TYPE='BUY'
+			                    AND IDE_PID_DEAL=dealId AND IDE_CID_BUYER=lender)>0
+			            THEN
+			                CASE WHEN billatInd=1 THEN 'S' ELSE 'B' END
+			            ELSE
+			                -- Case not specified
+			                ''
+			            END
+			        END
+			    END
+			    INTO syndPartType
+			    FROM dual;
+			
+			    RETURN ( syndPartType );
+			END;
+			/
+		]]></sql>
+    </changeSet>
+ 
+</databaseChangeLog>
